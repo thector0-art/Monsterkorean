@@ -207,7 +207,7 @@ function genQ(it){
 const MHINT={pct:'백분율은 100으로 나눈 다음 곱해요. 기준량 × (백분율 ÷ 100)이에요.',ratio:'비율에 100을 곱하면 백분율이 돼요.',propor:'앞의 수가 몇 배가 되었는지 먼저 찾아봐요.',circle:'원의 넓이 = 반지름 × 반지름 × 3.14',circum:'원주 = 지름 × 3.14',vol:'부피 = 가로 × 세로 × 높이',cube:'똑같은 정사각형 면이 6개 있어요.',
  fdiv:'나누는 수를 분모에 곱해요. ÷ 3은 × 1/3과 같아요.',ffdiv:'나누는 분수의 분모와 분자를 뒤집어 곱해요.',dmul:'자연수처럼 곱한 다음, 소수점 아래 자리 수를 더해서 찍어요.',ddiv:'두 수에 똑같이 10을 곱하면 자연수 나눗셈이 돼요.',dist:'전체를 (앞 수 + 뒤 수)로 나눈 것이 한 묶음이에요.',avg:'모두 더한 다음 개수로 나눠요.',
  box:'서로 다른 세 면의 넓이를 더하고 2를 곱해요.',sale:'할인하고 남은 비율은 100%에서 할인율을 뺀 값이에요.',diam:'원주 ÷ 3.14 = 지름',prism:'밑면이 위아래로 2개예요. 옆면은 밑면의 변의 수만큼 있어요.',pyra:'밑면은 1개, 뾰족한 꼭짓점도 1개예요.',dnat:'자연수처럼 나눈 다음 소수점 자리를 맞춰요.',map:'지도 길이에 축척을 곱하고, 100cm = 1m로 바꿔요.'};
-const YHINT={count:'손가락으로 하나씩 짚으면서 세어 봐!',read:'',next:'하나씩 커지고 있어!',big:'더 나중에 세는 수가 큰 수야!',more:'하나 더 세어 봐!',shape:'뾰족한 곳이 몇 개인지 세어 봐!',add:'앞의 수에서 뒤의 수만큼 더 세어 봐!',sub:'앞의 수에서 거꾸로 세어 봐!',ten:'10개 묶음은 십, 이십, 삼십으로 세어 봐!',big3:'앞에 있는 숫자부터 비교해 봐!',skip:'똑같은 수만큼 커지고 있어!',clock:'짧은 바늘이 가리키는 숫자를 봐!',
+const YHINT={group:'한 묶음씩 더해 봐!',mul:'똑같은 수를 여러 번 더해 봐!',mulw:'하나에 몇 개씩 있는지 보고, 그 수만큼 더해 봐!',spell:'소리를 다시 듣고 글자를 하나씩 읽어 봐!',sent:'아는 낱말을 먼저 찾아봐!',count:'손가락으로 하나씩 짚으면서 세어 봐!',read:'',next:'하나씩 커지고 있어!',big:'더 나중에 세는 수가 큰 수야!',more:'하나 더 세어 봐!',shape:'뾰족한 곳이 몇 개인지 세어 봐!',add:'낱개끼리 먼저 더해 봐!',sub:'앞의 수에서 거꾸로 세어 봐!',ten:'10개 묶음은 십, 이십, 삼십으로 세어 봐!',big3:'앞에 있는 숫자부터 비교해 봐!',skip:'똑같은 수만큼 커지고 있어!',clock:'짧은 바늘이 가리키는 숫자를 봐!',
  abc:'모양이 닮은 글자를 찾아봐!',pic:'소리를 다시 듣고 첫 글자를 찾아봐!',first:'첫소리를 잘 들어 봐!',listen:'소리를 다시 듣고 그림을 찾아봐!'};
 const chosung=w=>[...w].map(c=>{const n=c.charCodeAt(0);return n>=0xAC00&&n<=0xD7A3?CHO[dec(c).cho]:c}).join('');
 function hintText(Q){
@@ -239,11 +239,15 @@ const NUM={
  read(){const n=ri(1,10),w=sino(n);return{label:'숫자 찾기',pic:bigT('🔊'),q:'',opts:ints(n,[],2,1,10),ans:String(n),head:String(n),ex:`${w} · ${NATIVE[n]}`,say:[[`숫자 ${w}! ${w}${josa(w,'을','를')} 찾아 줘!`,'ko']],sayOk:[[`딩동댕! 숫자 ${w}!`,'ko']]}},
  next(){const s=ri(1,7),seq=[s,s+1,s+2],a=s+3;return{label:'다음 숫자',pic:bigT(seq.join(' ')+' ?'),q:'',opts:ints(a,[],2,1,10),ans:String(a),head:[...seq,a].join(' '),ex:'하나씩 커져요',say:[[`${seq.map(sino).join(', ')}, 다음은 뭘까?`,'ko']],sayOk:[[`맞아! ${[...seq,a].map(sino).join(', ')}!`,'ko']]}},
  big(){const a=ri(1,10);let b=ri(1,10);while(b===a)b=ri(1,10);const m=Math.max(a,b),w=sino(m);return{label:'큰 수',pic:'',q:'더 큰 숫자는?',opts:[String(a),String(b)],ans:String(m),head:String(m),ex:`${m} > ${Math.min(a,b)}`,say:[['더 큰 숫자를 골라 줘!','ko']],sayOk:[[`맞아! ${w}${josa(w,'이','가')} 더 커!`,'ko']]}},
- add(){const a=ri(1,9),b=ri(1,9),s=a+b,wa=sino(a),wb=sino(b),e=pick1(CNT_E);return{label:'더하기',pic:(s<=10?`<div class="bundle">${e.repeat(a)} ➕ ${e.repeat(b)}</div>`:'')+bigT(`${a} + ${b} = ?`),q:'',opts:ints(s,[s+1,s-1,s+2,s-2],3,0,20),ans:String(s),head:`${a} + ${b} = ${s}`,ex:'',say:[[`${wa} 더하기 ${wb}${josa(wb,'은','는')}?`,'ko']],sayOk:[[`딩동댕! ${wa} 더하기 ${wb}${josa(wb,'은','는')} ${sino(s)}!`,'ko']]}},
- sub(){const a=ri(3,18),b=ri(1,Math.min(9,a-1)),d=a-b,wa=sino(a),wb=sino(b);return{label:'빼기',pic:bigT(`${a} − ${b} = ?`),q:'',opts:ints(d,[d+1,d-1,d+2,a+b>20?d+3:a+b],3,0,20),ans:String(d),head:`${a} − ${b} = ${d}`,ex:'',say:[[`${wa} 빼기 ${wb}${josa(wb,'은','는')}?`,'ko']],sayOk:[[`딩동댕! ${wa} 빼기 ${wb}${josa(wb,'은','는')} ${sino(d)}!`,'ko']]}},
- ten(){const t=ri(1,4),o=ri(1,9),n=t*10+o;return{label:'묶음과 낱개',pic:`<div class="bundle">${'🔟'.repeat(t)} ${'🟡'.repeat(o)}</div>`,q:`10개씩 묶음 ${t}개와\n낱개 ${o}개는?`,opts:ints(n,[o*10+t,t+o,n+10,n-10],3,1,99),ans:String(n),head:String(n),ex:`10이 ${t}개, 1이 ${o}개`,say:[[`10개씩 묶음 ${t}개와 낱개 ${o}개는 얼마일까?`,'ko']],sayOk:[[`딩동댕! ${sino(n)}!`,'ko']]}},
+ add(){const two=Math.random()<.3,a=two?ri(1,5)*10+ri(0,5):ri(12,49),b=two?ri(1,3)*10+ri(0,4):ri(3,9),s=a+b,wa=sino(a),wb=sino(b);return{label:'더하기',pic:bigT(`${a} + ${b} = ?`),q:'',opts:ints(s,[s+1,s-1,s+10,s-10],3,0,99),ans:String(s),head:`${a} + ${b} = ${s}`,ex:'',say:[[`${wa} 더하기 ${wb}${josa(wb,'은','는')}?`,'ko']],sayOk:[[`딩동댕! ${wa} 더하기 ${wb}${josa(wb,'은','는')} ${sino(s)}!`,'ko']]}},
+ sub(){const a=ri(13,45),b=ri(3,9),d=a-b,wa=sino(a),wb=sino(b);return{label:'빼기',pic:bigT(`${a} − ${b} = ?`),q:'',opts:ints(d,[d+1,d-1,d+2,d+10],3,0,99),ans:String(d),head:`${a} − ${b} = ${d}`,ex:'',say:[[`${wa} 빼기 ${wb}${josa(wb,'은','는')}?`,'ko']],sayOk:[[`딩동댕! ${wa} 빼기 ${wb}${josa(wb,'은','는')} ${sino(d)}!`,'ko']]}},
+ // 간단한 곱하기: 묶어 세기, 2~5단, 생활 속 곱하기
+ group(){const g=ri(2,5),n=ri(2,4),a=g*n,e=pick1(CNT_E);return{label:'묶어 세기',pic:`<div class="bundle grp">${Array(n).fill(`<span>${e.repeat(g)}</span>`).join('')}</div>`,q:`${g}개씩 ${n}묶음은?`,opts:ints(a,[a+g,a-g,a+1,a-1],3,1,99),ans:String(a),head:`${g} × ${n} = ${a}`,ex:Array(n).fill(g).join(' + ')+` = ${a}`,say:[[`${g}개씩 ${n}묶음은 모두 몇 개일까?`,'ko']],sayOk:[[`딩동댕! ${sino(g)} 곱하기 ${sino(n)}${josa(sino(n),'은','는')} ${sino(a)}!`,'ko']]}},
+ mul(){const g=ri(2,5),n=ri(2,9),a=g*n,wn=sino(n);return{label:'곱하기',pic:bigT(`${g} × ${n} = ?`),q:'',opts:ints(a,[a+g,a-g,a+1,a-1],3,1,99),ans:String(a),head:`${g} × ${n} = ${a}`,ex:`${g}씩 ${n}번 더해요`,say:[[`${sino(g)} 곱하기 ${wn}${josa(wn,'은','는')}?`,'ko']],sayOk:[[`딩동댕! ${sino(g)} 곱하기 ${wn}${josa(wn,'은','는')} ${sino(a)}!`,'ko']]}},
+ mulw(){const [e,w,u,k,x]=pick1([['🐶','강아지','마리',4,'다리는'],['🦆','오리','마리',2,'다리는'],['🚗','자동차','대',4,'바퀴는'],['🚲','두발자전거','대',2,'바퀴는'],['✋','한 손','개',5,'손가락은']]),n=ri(2,5),a=k*n,q=w==='한 손'?`손 ${n}개의 손가락은 모두 몇 개?`:`${w} ${n}${u}의 ${x} 모두 몇 개?`;return{label:'생활 속 곱하기',pic:`<div class="bundle">${e.repeat(n)}</div>`,q,opts:ints(a,[a+k,a-k,a+1,k+n],3,1,99),ans:String(a),head:`${k} × ${n} = ${a}`,ex:`${k}씩 ${n}번 더해요`,say:[[q,'ko']],sayOk:[[`딩동댕! ${sino(k)} 곱하기 ${sino(n)}${josa(sino(n),'은','는')} ${sino(a)}!`,'ko']]}},
+ ten(){const t=ri(3,9),o=ri(1,9),n=t*10+o;return{label:'묶음과 낱개',pic:`<div class="bundle">${'🔟'.repeat(t)} ${'🟡'.repeat(o)}</div>`,q:`10개씩 묶음 ${t}개와\n낱개 ${o}개는?`,opts:ints(n,[o*10+t,t+o,n+10,n-10],3,1,99),ans:String(n),head:String(n),ex:`10이 ${t}개, 1이 ${o}개`,say:[[`10개씩 묶음 ${t}개와 낱개 ${o}개는 얼마일까?`,'ko']],sayOk:[[`딩동댕! ${sino(n)}!`,'ko']]}},
  big3(){const s=new Set();while(s.size<3)s.add(ri(10,99));const a=[...s],m=Math.max(...a),w=sino(m);return{label:'가장 큰 수',pic:'',q:'가장 큰 수는?',opts:a.map(String),ans:String(m),head:String(m),ex:'십의 자리부터 비교해요',say:[['가장 큰 수를 골라 줘!','ko']],sayOk:[[`맞아! ${w}${josa(w,'이','가')} 가장 커!`,'ko']]}},
- skip(){const st=pick1([2,5,10]),s=st*ri(1,3),seq=[s,s+st,s+2*st],a=s+3*st;return{label:`${st}씩 뛰어 세기`,pic:bigT(seq.join(', ')+', ?'),q:'',opts:ints(a,[a+1,a-1,a+st],3,1,100),ans:String(a),head:[...seq,a].join(', '),ex:`${st}씩 커져요`,say:[[`${sino(st)}씩 뛰어 세기! ${seq.map(sino).join(', ')}, 다음은?`,'ko']],sayOk:[[`딩동댕! ${sino(a)}!`,'ko']]}}
+ skip(){const st=pick1([2,3,4,5,10]),s=st*ri(1,3),seq=[s,s+st,s+2*st],a=s+3*st;return{label:`${st}씩 뛰어 세기`,pic:bigT(seq.join(', ')+', ?'),q:'',opts:ints(a,[a+1,a-1,a+st],3,1,100),ans:String(a),head:[...seq,a].join(', '),ex:`${st}씩 커져요`,say:[[`${sino(st)}씩 뛰어 세기! ${seq.map(sino).join(', ')}, 다음은?`,'ko']],sayOk:[[`딩동댕! ${sino(a)}!`,'ko']]}}
 ,
  more(){const n=ri(1,8),e=pick1(CNT_E),a=n+1;return{label:'하나 더',pic:`<div class="cnt">${Array(n).fill(`<span>${e}</span>`).join('')}<span class="plus">➕${e}</span></div>`,q:'하나 더 오면?',opts:ints(a,[n],2,1,10),ans:String(a),head:String(a),ex:`${n} 다음은 ${a}`,say:[[`${NATIVE[n]}에서 하나가 더 오면 몇 개일까?`,'ko']],sayOk:[[`맞아! ${NATIVE[a]}! ${a}개야!`,'ko']]}},
  shape(){const s=pick1([['동그라미','⚪',0],['세모','🔺',3],['네모','🟦',4],['별','⭐',5],['하트','❤️',0]]),L=[['동그라미','⚪'],['세모','🔺'],['네모','🟦'],['별','⭐'],['하트','❤️']];return{label:'모양 찾기',pic:bigT('🔊'),q:s[0],opts:[s[1],...sample(L.filter(x=>x[0]!==s[0]).map(x=>x[1]),1)],ans:s[1],head:s[1],ex:s[0],say:[[`${s[0]} 모양을 찾아 줘!`,'ko']],sayOk:[[`딩동댕! ${s[0]}!`,'ko']]}},
@@ -251,22 +255,27 @@ const NUM={
   const a=(h%12+(half?.5:0))*30,b=half?180:0,hand=(d,l,w,c)=>`<line x1="50" y1="50" x2="${50+Math.sin(d*Math.PI/180)*l}" y2="${50-Math.cos(d*Math.PI/180)*l}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
   return{label:'시계 보기',pic:`<svg class="clk" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fffdf6" stroke="#ff9f3e" stroke-width="6"/>${Array.from({length:12},(_,i)=>`<text x="${50+Math.sin((i+1)*Math.PI/6)*35}" y="${54-Math.cos((i+1)*Math.PI/6)*35}" text-anchor="middle" font-size="11">${i+1}</text>`).join('')}${hand(b,31,4,'#4ea8ff')}${hand(a,20,6,'#ff5a5f')}<circle cx="50" cy="50" r="4" fill="#24304a"/></svg>`,q:'몇 시일까요?',opts:o,ans:t,head:t,ex:'',say:[['시계를 봐! 몇 시일까?','ko']],sayOk:[[`딩동댕! ${H(h)} 시${half?' 삼십 분':''}!`,'ko']]}}
 };
-const NLABEL={more:'하나 더',shape:'모양 찾기',clock:'시계 보기',count:'수 세기',read:'숫자 찾기',next:'다음 숫자',big:'큰 수',add:'더하기',sub:'빼기',ten:'묶음과 낱개',big3:'가장 큰 수',skip:'뛰어 세기'};
-const RIN_NUM=['count','read','next','big','more','shape'],YEON_NUM=['add','sub','ten','big3','skip','clock'];
+const NLABEL={group:'묶어 세기',mul:'곱하기',mulw:'생활 속 곱하기',more:'하나 더',shape:'모양 찾기',clock:'시계 보기',count:'수 세기',read:'숫자 찾기',next:'다음 숫자',big:'큰 수',add:'더하기',sub:'빼기',ten:'묶음과 낱개',big3:'가장 큰 수',skip:'뛰어 세기'};
+const RIN_NUM=['count','read','next','big','more','shape'],YEON_NUM=['group','mul','mulw','add','sub','ten','big3','skip','clock'];
 const EW=[['cat','🐱','고양이'],['dog','🐶','강아지'],['pig','🐷','돼지'],['cow','🐮','소'],['duck','🦆','오리'],['fish','🐟','물고기'],['frog','🐸','개구리'],['bear','🐻','곰'],['lion','🦁','사자'],['bee','🐝','벌'],
  ['egg','🥚','달걀'],['apple','🍎','사과'],['banana','🍌','바나나'],['cake','🍰','케이크'],['milk','🥛','우유'],['sun','☀️','해'],['moon','🌙','달'],['star','⭐','별'],['tree','🌳','나무'],['car','🚗','자동차'],
  ['bus','🚌','버스'],['ball','⚽','공'],['book','📕','책'],['hat','👒','모자'],['cup','☕','컵'],['bed','🛏️','침대'],['key','🔑','열쇠'],['box','📦','상자'],['fox','🦊','여우'],['ant','🐜','개미'],
  ['owl','🦉','부엉이'],['bird','🐦','새'],['bag','🎒','가방'],['rain','🌧️','비'],['hand','✋','손'],['nose','👃','코']];
 EW.push(...MORE_EW);
 const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// 짧은 영어 문장: 문장, 뜻, 틀린 뜻 두 개
+const ESENT=[['I am hungry.','배고파','졸려','신나'],['I am happy.','행복해','슬퍼','추워'],['Sit down.','앉아','일어나','달려'],['Stand up.','일어나','앉아','누워'],['Open the door.','문 열어','문 닫아','불 켜'],['Good night.','잘 자','안녕','고마워'],['Thank you.','고마워','미안해','잘 가'],['I like dogs.','개가 좋아','개가 무서워','새가 좋아'],['It is cold.','추워','더워','배고파'],["Let's go!",'가자!','멈춰!','먹자!'],['I love you.','사랑해','미안해','배불러'],['I can swim.','수영할 수 있어','노래할 수 있어','날 수 있어']];
 const ENG={
  abc(){const L=pick1(ABC),l=L.toLowerCase();return{label:'대문자·소문자',pic:bigT(L),q:'짝꿍 소문자는?',opts:[l,...sample(ABC.map(c=>c.toLowerCase()).filter(c=>c!==l),2)],ans:l,head:`${L} ${l}`,ex:'대문자와 소문자는 짝꿍이에요',say:[['이 글자는','ko'],[L,'en'],['짝꿍 소문자를 찾아 줘!','ko']],sayOk:[['딩동댕!','ko'],[`${L}.`,'en']]}},
  pic(){const [w,e,k]=pick1(EW);return{label:'그림 낱말',pic:`<div class="gpic">${e}</div>`,q:'영어로 뭘까요?',opts:[w,...sample(EW.filter(x=>x[0]!==w).map(x=>x[0]),2)],ans:w,head:w,ex:`${k} = ${w}`,say:[[w,'en'],['영어로 어떻게 쓸까?','ko']],sayOk:[['딩동댕!','ko'],[w,'en'],[`${k}!`,'ko']]}},
  first(){const [w,e,k]=pick1(EW),f=w[0];return{label:'첫 글자',pic:`<div class="gpic">${e}</div>${bigT('_'+w.slice(1))}`,q:'',opts:[f,...sample('abcdefghijklmnoprstuw'.split('').filter(c=>c!==f),2)],ans:f,head:w,ex:`${k} = ${w}`,say:[[w,'en'],['첫 글자는 뭘까?','ko']],sayOk:[['딩동댕!','ko'],[w,'en']]}}
 ,
  listen(){const [w,e,k]=pick1(EW);return{label:'듣고 찾기',pic:bigT('🔊'),q:'들리는 낱말은?',opts:[e,...sample(EW.filter(x=>x[0]!==w&&x[1]!==e).map(x=>x[1]),2)],ans:e,head:`${e} ${w}`,ex:`${k} = ${w}`,say:[[w,'en'],['무슨 그림일까?','ko']],sayOk:[['딩동댕!','ko'],[w,'en'],[`${k}!`,'ko']]}}
+,
+ spell(){const [w,e,k]=pick1(EW.filter(x=>x[0].length>=4)),i=ri(1,w.length-2),bad=new Set(),V='aeiou',C='bdlmnprst',set=V.includes(w[i])?V:C;while(bad.size<2){const c=pick1([...set]);if(c!==w[i])bad.add(w.slice(0,i)+c+w.slice(i+1))}return{label:'바른 철자',pic:`<div class="gpic">${e}</div>`,q:'바르게 쓴 것은?',opts:[w,...bad],ans:w,head:w,ex:`${k} = ${w}`,say:[[w,'en'],['바르게 쓴 것을 찾아 줘!','ko']],sayOk:[['딩동댕!','ko'],[w,'en'],[`${k}!`,'ko']]}},
+ sent(){const [t,a,...o]=pick1(ESENT);return{label:'영어 문장',pic:bigT('🔊'),q:t,opts:[a,...o],ans:a,head:t,ex:a,say:[[t,'en'],['무슨 뜻일까?','ko']],sayOk:[['딩동댕!','ko'],[t,'en'],[a,'ko']]}}
 };
-const ELABEL={listen:'듣고 찾기',abc:'대문자·소문자',pic:'그림 낱말',first:'첫 글자'};
+const ELABEL={spell:'바른 철자',sent:'영어 문장',listen:'듣고 찾기',abc:'대문자·소문자',pic:'그림 낱말',first:'첫 글자'};
 function youngQ(p,it){
   const g=(it.sub==='num'?NUM:ENG)[it.t]();
   return{k:'g',mode:'fruit',young:true,item:it,label:g.label,pic:g.pic||'',q:g.q||'',ans:g.ans,opts:shuffle(g.opts.slice()),ex:g.ex||'',head:g.head,key:(it.sub==='num'?'N:':'E:')+it.t,say:g.say,sayOk:g.sayOk};
@@ -276,7 +285,7 @@ function youngQ(p,it){
 const KIND=p=>p.id==='siwoo'?'siwoo':p.id==='yeonwoo'?'yeonwoo':'rinwoo';
 const SUBJ={
  rinwoo:[['hangul','한글','ㄱㄴ','첫소리 찾기'],['num','숫자','123','1부터 10까지'],['mix','섞어서','🎲','한글과 숫자']],
- yeonwoo:[['hangul','한글','가나','글자와 받침'],['num','숫자','➕','더하기·빼기'],['eng','영어','ABC','알파벳·낱말'],['mix','섞어서','🎲','모두 조금씩']],
+ yeonwoo:[['hangul','한글','가나','글자와 받침'],['num','숫자','✖️','더하기·빼기·곱하기'],['eng','영어','ABC','낱말·짧은 문장'],['mix','섞어서','🎲','모두 조금씩']],
  siwoo:[['idiom','사자성어','📜','사자성어·속담'],['word','낱말','📖','낱말·맞춤법'],['math','수학','📐','초6 수학'],['eng6','영어','🌍','낱말·문장'],['sci','과학','🔬','초6 과학'],['mix','섞어서','🎲','모두 조금씩']]
 };
 
@@ -328,7 +337,7 @@ function fruitSVG(k){if(M3D.ok)return `<canvas class="th" data-k="f|${k%6}"></ca
 /* ---------- 저장 ---------- */
 const KEY='monster-hangul-v1';
 const newPlayer=(id,name,level,age)=>({id,name,age,level,fed:0,active:0,mfeeds:[0,0,0,0,0,0],stats:{},days:{},notes:[],coins:0,items:[],wear:[],stamps:[],furn:[],room:[],zone:'forest',wins:{},review:{},battleLv:1,wrote:{}});
-const DEFAULTS=()=>[newPlayer('siwoo','시우',5,'초6'),newPlayer('yeonwoo','연우',3,'7살'),newPlayer('rinwoo','린우',1,'6살')];
+const DEFAULTS=()=>[newPlayer('siwoo','시우',5,'초6'),newPlayer('yeonwoo','연우',4,'7살'),newPlayer('rinwoo','린우',1,'6살')];
 let S;
 function load(){
   let old=null;
@@ -344,6 +353,7 @@ function load(){
     S.v=3;
     S.players.forEach(p=>{if(p.id==='siwoo')p.age='초6';if(p.id==='yeonwoo'){p.age='7살';if(p.level<3)p.level=3}if(p.id==='rinwoo')p.age='6살'});
   }
+  if(!S.yeonUp){S.yeonUp=1;S.players.forEach(p=>{if(p.id==='yeonwoo'&&p.level===3)p.level=4})} // 연우 한글을 받침 단계로 한 번만 올림 (어른 설정에서 되돌릴 수 있음)
   S.set=Object.assign({len:8,showWord:false,voice:true,rate:.9,sfx:true},S.set||{});
   S.players.forEach(p=>{p.notes=p.notes||[];p.stats=p.stats||{};p.days=p.days||{};p.coins=p.coins||0;p.items=p.items||[];p.wear=p.wear||[];p.stamps=p.stamps||[];
     p.furn=p.furn||[];p.room=p.room||[];p.zone=p.zone||'forest';p.review=p.review||{};p.battleLv=p.battleLv||1;p.wrote=p.wrote||{};
@@ -393,7 +403,7 @@ const $=id=>document.getElementById(id);
 let cur='home';
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));cur=id;document.body.dataset.scr=id}
 const LVTXT=['','첫소리 2개 중에','첫소리 4개 중에','첫 글자 3개 중에','받침 있는 글자 3개 중에'];
-const lvLine=p=>({siwoo:'초6 · 사자성어·낱말·수학·영어·과학',yeonwoo:'초1 · 한글·숫자·영어',rinwoo:'기초 · 한글·숫자'})[KIND(p)];
+const lvLine=p=>({siwoo:'초6 · 사자성어·낱말·수학·영어·과학',yeonwoo:'초1~2 · 한글·곱하기·영어',rinwoo:'기초 · 한글·숫자'})[KIND(p)];
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 sfx.boss=()=>[220,185,147].forEach((f,i)=>tone(f,.3,'sawtooth',.1,i*.22));
 sfx.combo=()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.12,'square',.07,i*.07));
@@ -821,7 +831,7 @@ function openParent(){
     const days=Object.entries(p.days).slice(-7).map(([d,n])=>`${d.slice(5)} ${n}개`).join(' · ');
     return `<div class="prow"><label>이름 <input type="text" id="nm${i}" maxlength="8" value="${esc(p.name)}"> <span class="muted">${esc(p.age||'')} · ⭐ 별 ${p.coins}개 · 🔥 ${streak(p)}일 연속</span></label>
       ${kd==='siwoo'?'<p class="muted">초6 문제: 사자성어·속담, 낱말·맞춤법, 수학(백분율, 비례식, 원, 부피·겉넓이, 각기둥·각뿔, 축척, 분수·소수 나눗셈, 평균), 영어 낱말·문장, 과학</p>'
-        :`<p class="muted">${kd==='yeonwoo'?'초1: 한글, 20까지 더하기·빼기, 시계, 알파벳과 쉬운 영어 낱말, 글자 요리':'기초: 첫소리, 1부터 10까지 숫자, 모양, 글자 따라 쓰기'} · 문제를 모두 소리로 읽어 줘요. 한글 단계:</p><div class="seg" data-lv="${i}">${[1,2,3,4].map(l=>`<button data-l="${l}" class="${p.level===l?'on':''}">${l}단계 · ${LVTXT[l]}</button>`).join('')}</div>`}
+        :`<p class="muted">${kd==='yeonwoo'?'초1~2: 받침 있는 한글, 두 자리 수 더하기·빼기, 간단한 곱하기(2~5단), 시계, 영어 낱말과 짧은 문장, 글자 요리':'기초: 첫소리, 1부터 10까지 숫자, 모양, 글자 따라 쓰기'} · 문제를 모두 소리로 읽어 줘요. 한글 단계:</p><div class="seg" data-lv="${i}">${[1,2,3,4].map(l=>`<button data-l="${l}" class="${p.level===l?'on':''}">${l}단계 · ${LVTXT[l]}</button>`).join('')}</div>`}
       ${kd!=='siwoo'?grid(p,BASIC,'첫소리별 맞힌 비율 (처음 고른 열매 기준)')+grid(p,Object.values(JONG_OK).map(j=>'J'+j),'받침별 맞힌 비율'):''}
       ${grid(p,Object.keys(p.stats).filter(k=>/^[NE]:/.test(k)),'숫자·영어 맞힌 비율',4)}
       ${grid(p,Object.keys(p.stats).filter(k=>k.startsWith('V:')),'문제 종류별 맞힌 비율',4)}
