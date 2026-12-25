@@ -273,6 +273,7 @@ canvas.th{width:100%;aspect-ratio:1;display:block}
 #hintBox{background:#fff4cf;border-radius:18px;padding:8px 16px;font-size:clamp(17px,2.8vmin,23px);line-height:1.35;max-width:min(560px,78vw);margin-top:4px;color:#6b4a08}
 .clk{width:clamp(130px,26vmin,210px)}.clk text{font-family:var(--font);fill:#24304a}
 #bubble .cnt .plus{white-space:nowrap}
+#bubble .grp{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:clamp(20px,4vmin,34px)}#bubble .grp span{white-space:nowrap;padding:2px 8px;border:3px dashed var(--accent);border-radius:14px}
 /* 보상, 도감 */
 #hatch b{font-weight:400;color:var(--accent)}
 #hatch .egg{width:150px;height:150px}
