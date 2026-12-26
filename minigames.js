@@ -127,22 +127,23 @@ function startBattle(){
   const pool=['idiom','word','math','eng6'].flatMap(s=>sample(poolFor(p,s).filter(x=>!['e6g','mean','idiom','prov'].includes(x.t)),s==='math'?12:9));
   R.queue=shuffle(pool);
   $('dots').innerHTML=`<div id="race"><div class="rc me"><b>${esc(p.name)}</b><span></span></div><div id="tm"></div><div class="rc rv"><span></span><b>${R.zone.boss}</b></div></div>`;
-  $('bubble').innerHTML=`<div class="vlab">요리 대결 ${lv}단계</div><div class="vq">${R.zone.boss}보다 먼저<br>요리 ${GOAL}개를 완성하세요!</div><div class="vex">맞히면 요리 완성, 3연속이면 3초를 더 받아요.<br>틀리면 2초가 줄고 힌트가 나와요.</div><button class="say" id="goBattle">대결 시작 ▶</button>`;
+  $('bubble').innerHTML=`<div class="vlab">요리 대결 ${lv}단계</div><div class="vq">${R.zone.boss}보다 먼저<br>요리 ${GOAL}개를 완성하세요!</div><div class="vex">맞히면 요리 완성, 3연속이면 3초를 더 받아요.<br>틀리면 2초가 줄고 다른 문제가 나와요.</div><button class="say" id="goBattle">대결 시작 ▶</button>`;
   setRival();updRace();speak(`${R.zone.boss}과 요리 대결! 먼저 여덟 개를 만들면 이겨!`);
   $('goBattle').onclick=()=>{if(r.clock||!alive(r))return;stopTalk();sfx.combo();R.onPick=battlePick;battleQ();
     r.clock=setInterval(()=>{if(!alive(r))return clearInterval(r.clock);if(document.hidden||r.over)return;r.time-=.25;r.next-=.25;if(r.next<=0){r.next=r.gap*(.8+Math.random()*.4);r.rival++;tone(200,.12,'square',.06)}updRace();if(r.time<=0||r.rival>=GOAL)endBattle()},250)};
 }
 function setRival(){let e=$('rival');if(!e){e=document.createElement('div');e.id='rival';$('stage').appendChild(e)}e.innerHTML=monSVG(R.zone.id)}
 function updRace(){const q=document.querySelector('#race');if(!q)return;const ds=n=>innerWidth<700?`🍽️ ${n}/${GOAL}`:DISH.slice(0,n).join('')||'🍽️';q.querySelector('.me span').textContent=ds(R.mine);q.querySelector('.rv span').textContent=ds(R.rival);const t=$('tm');t.textContent=Math.max(0,Math.ceil(R.time));t.classList.toggle('hurry',R.time<20)}
-function battleQ(){
-  const it=R.queue[R.i++%R.queue.length],Q=makeQ(R.p,it);R.Q=Q;R.firstTry=true;R.wrongs=0;busy=false;calmDown();$('play').classList.add('vocab');
+function battleQ(retry){
+  const it=R.queue[R.i++%R.queue.length],Q=makeQ(R.p,it);R.Q=Q;R.firstTry=!retry;R.wrongs=0;busy=false;calmDown();$('play').classList.add('vocab');
   $('bubble').innerHTML=`<div class="vlab">${esc(Q.label)}</div><div class="vq">${esc(Q.q).replace(/\n/g,'<br>')}</div>`;
   $('tray').innerHTML=Q.opts.map((t,k)=>`<button class="fruit card in" data-i="${k}" aria-label="${esc(t)}">${fruitSVG(k+R.i)}<span class="ct">${esc(t)}</span></button>`).join('');
 }
 function battlePick(el){
   if(busy||R.over)return;const r=R,ok=R.Q.opts[+el.dataset.i]===R.Q.ans;record(ok);noteUpdate(ok);el.style.transform='';
   if(!ok){R.firstTry=false;R.combo=0;showCombo();R.time=Math.max(1,R.time-2);el.classList.add('dim');shakeNo();monEl().classList.remove('open');
-    let h=$('hintBox');if(!h){h=document.createElement('div');h.id='hintBox';$('bubble').appendChild(h)}h.textContent='💡 '+hintText(R.Q);updRace();return}
+    // 틀리면 정답을 잠깐 보여 주고 다른 문제로 바꿔요
+    busy=true;$('tray').querySelectorAll('.fruit').forEach(f=>f.classList.add(R.Q.opts[+f.dataset.i]===R.Q.ans?'hint':'dim'));showAnswer(R.Q);updRace();setTimeout(()=>{if(alive(r)&&!r.over)battleQ(true)},2000);return}
   busy=true;$('tray').querySelectorAll('.fruit').forEach(f=>f!==el&&f.classList.add('dim'));
   flyFood(el,DISH[R.mine%DISH.length],'dish').then(()=>{if(!alive(r)||r.over)return;munch();
     R.eaten.push({Q:R.Q,first:R.firstTry});R.mine++;R.done++;

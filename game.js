@@ -222,6 +222,11 @@ function hintText(Q){
   const m=(Q.ex||'').split(Q.ans).join('○○');return m||'문제를 천천히 다시 읽어 봐요.';
 }
 
+function showAnswer(Q){ // 틀렸을 때 정답과 풀이를 보여 줘요
+  let h=$('hintBox');if(!h){h=document.createElement('div');h.id='hintBox';$('bubble').appendChild(h)}
+  const ex=Q.k==='g'?(Q.ex||(Q.head&&Q.head!==Q.ans?Q.head:'')):'';h.textContent=`💡 정답은 ${Q.ans}${ex&&ex!==Q.ans?` · ${ex}`:''}`;
+}
+
 /* ---------- 연우·린우 숫자, 영어 ---------- */
 const CNT_E=['🍎','⭐','🐟','🚗','🍓','🐥','🎈','🍪','🌸','🐞'];
 const NATIVE=['','하나','둘','셋','넷','다섯','여섯','일곱','여덟','아홉','열'];
@@ -525,6 +530,13 @@ function hangulQ(p,w){
 }
 const makeQ=(p,x)=>x.fixedQ?Object.assign({},x.fixedQ,{opts:shuffle(x.fixedQ.opts.slice())}):x.k==='h'?hangulQ(p,x.w):x.k==='y'?youngQ(p,x):x.gen?genQ(x):cardQ(x);
 
+// 틀렸을 때 바꿔 낼 문제: 같은 과목, 같은 단계에서 이번 판에 없는 것
+function otherItem(p,it,queue){
+  const ps=SUBJ[KIND(p)].map(s=>s[0]).filter(s=>s!=='mix').map(s=>poolFor(p,s)),pool=ps.find(l=>l.some(o=>o.id===it.id))||ps[0];
+  const rest=pool.filter(o=>o.base!==it.base&&o.id!==it.id),fresh=rest.filter(o=>!queue.some(q=>q.base===o.base)),list=fresh.length?fresh:rest;
+  return list.length?list[Math.floor(Math.random()*list.length)]:it;
+}
+
 /* ---------- 놀이 ---------- */
 const BOSS_N=3;
 const alive=r=>R===r&&r&&!r.dead&&cur==='play';
@@ -544,10 +556,10 @@ function monEl(){return $('monWrap').querySelector('.mon')}
 function setGrowth(){const p=R.p;const f=p.mfeeds[p.active]||0;const base=.82+Math.min(.18,f*.006);const g=base+R.done*.012;monEl().style.scale=g.toFixed(3)}
 function renderDots(){$('dots').innerHTML=Array.from({length:R.total},(_,i)=>`<i class="${i>=R.len?'boss ':''}${i<R.done?(R.eaten[i]&&R.eaten[i].first?'done star':'done'):''}"></i>`).join('')}
 const sayBtn=label=>synth&&S.set.voice?`<button class="say" id="say"><svg viewBox="0 0 24 24" fill="none" stroke="#24304a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="#24304a"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>${label}</button>`:'';
-function nextQ(first){
+function nextQ(first,retry){ // retry: 틀려서 다른 문제로 바꿀 때 (한 번에 맞힌 것으로 치지 않아요)
   if(R.done>=R.total||R.i>=R.queue.length)return finish();
   if(!R.boss&&R.done>=R.len)return bossIntro();
-  const Q=makeQ(R.p,R.queue[R.i]);Q.rev=R.queue[R.i].rev;R.Q=Q;R.firstTry=true;R.wrongs=0;
+  const Q=makeQ(R.p,R.queue[R.i]);Q.rev=R.queue[R.i].rev;R.Q=Q;R.firstTry=!retry;if(!retry)R.wrongs=0;
   renderDots();
   if(Q.k==='g'){
     $('play').classList.toggle('vocab',Q.mode==='card');
@@ -695,17 +707,18 @@ async function feed(el,x,y){
     await el.animate([{transform:'translate(0,-60px) scale(.6)'},{transform:'translate(0,0) scale(1)'}],{duration:450,easing:'cubic-bezier(.3,1.6,.6,1)'}).finished.catch(()=>{});
     if(R!==r0)return;
     el.classList.add('dim');
-    const hint=hintText(R.Q);
-    if(hint){let h=$('hintBox');if(!h){h=document.createElement('div');h.id='hintBox';$('bubble').appendChild(h)}h.textContent='💡 '+hint}
-    if(R.Q.k==='g'){if(R.Q.young)speakSeq([['음, 다시 생각해 봐!','ko'],...(hint?[[hint,'ko']]:[]),...R.Q.say]);else speak('음, 힌트를 줄게! 다시 생각해 봐!')}
-    else{const w=R.Q.item.w;speak(`${R.p.level>=3?`이건 ${v}!`:`이건 ${NAME[v]||v}!`} 다시 들어 봐. ${w[0]}, ${w}`)}
-    if(R.wrongs>=2||$('tray').querySelectorAll('.fruit:not(.dim)').length===1){
-      $('tray').querySelectorAll('.fruit').forEach(f=>{if(R.Q.opts[+f.dataset.i]===R.Q.ans)f.classList.add('hint')});
-    }
+    // 틀리면 정답을 보여 준 뒤 같은 단계의 다른 문제로 바꿔요. 맞혀야 다음으로 넘어가요
+    const Q=R.Q,ans=Q.ans;
+    $('tray').querySelectorAll('.fruit').forEach(t=>t.classList.add(Q.opts[+t.dataset.i]===ans?'hint':'dim'));
+    showAnswer(Q);
+    if(Q.k==='g'){if(Q.young)speakSeq([['아깝다! 정답은','ko'],...(Q.sayOk||[]).map(([t,l])=>[t.replace(/^(딩동댕|맞아)!\s*/,''),l]).filter(s=>s[0]),['다른 문제를 풀어 보자!','ko']]);else speak('아깝다! 정답을 읽어 보고 다른 문제를 풀어 보자!')}
+    else{const w=Q.item.w;speak(`아깝다! 정답은 ${NAME[ans]||ans}! ${w}! 다른 문제를 풀어 보자!`)}
     // 틀린 문제는 이번 판에서 세 문제 뒤에 한 번 더 (보스 문제는 빼고)
     const it=R.queue[R.i];
     if(!it.fixedQ&&!R.boss)R.queue.splice(Math.min(R.queue.length,R.i+3),0,Object.assign({},it,{fixedQ:R.Q}));
-    setTimeout(()=>{if(R!==r0)return;m.classList.remove('no');m.classList.add('idle');busy=false},500);
+    const alt=otherItem(R.p,it,R.queue);R.queue[R.i]=alt;
+    setTimeout(()=>{if(R===r0)m.classList.remove('no'),m.classList.add('idle')},500);
+    setTimeout(()=>{if(alive(r0))nextQ(false,true)},Q.k==='g'&&!Q.young?3400:4200);
   }
 }
 function advance(){
