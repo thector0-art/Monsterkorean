@@ -4,7 +4,7 @@ const GAMES={
  yeonwoo:[['cook','글자 요리','🍲','자음과 모음을 섞어요'],['write','글자 쓰기','✏️','획순대로 써요']],
  siwoo:[['battle','요리 대결','👨‍🍳','왕몬스터와 시간 대결']]
 };
-function startGame(pi,game){
+function startGame(pi,game){window.PGPlay?.who(S.players[pi].id);
   const p=S.players[pi],zone=ZONES.find(z=>z.id===p.zone)||ZONES[0];audio();
   if(R){R.dead=true;clearTimeout(R.bossT);clearInterval(R.clock)}
   M3D.setZone&&M3D.setZone(zone.id);
@@ -110,6 +110,7 @@ $('tray').addEventListener('click',async e=>{
   if(K.need.every(n=>K.got[n[0]]))cooked();
 });
 async function cooked(){
+  window.PGPlay?.quiz(R.firstTry,'ko');
   busy=true;const r=R,w=K.w,f=w.w[0];$('pot').classList.add('boil');[0,1,2].forEach(i=>tone(300+i*90,.12,'sine',.12,i*.16,500+i*90));
   await new Promise(x=>setTimeout(x,750));if(!alive(r))return;
   $('pot').querySelector('.slots').innerHTML=`<span class="syl">${f}</span>`;$('bubble').querySelector('.cw').innerHTML=`<b>${f}</b>${esc(w.w.slice(1))}`;

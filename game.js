@@ -540,7 +540,7 @@ function otherItem(p,it,queue){
 /* ---------- 놀이 ---------- */
 const BOSS_N=3;
 const alive=r=>R===r&&r&&!r.dead&&cur==='play';
-function startRound(pi,subj){
+function startRound(pi,subj){window.PGPlay?.who(S.players[pi].id);
   const p=S.players[pi];audio();
   if(R){R.dead=true;clearInterval(R.clock);clearTimeout(R.bossT)}{const rv=$('rival');if(rv)rv.innerHTML=''}
   const len=S.set.len;
@@ -673,7 +673,9 @@ async function fly(el,x,y){
   await a.finished.catch(()=>{});
   return{a};
 }
-function record(ok){const k=R.Q.key;const s=R.p.stats[k]||(R.p.stats[k]={ok:0,miss:0});ok?s.ok++:s.miss++}
+// 놀이 기록(부모님 화면)에 적을 과목
+const subOf=Q=>{const it=Q.item||{};if(Q.k==='h')return'ko';if(it.sub)return it.sub==='eng'?'en':'num';const s=Object.keys(SIWOO).find(k=>SIWOO[k].some(o=>o.id===it.id));return s==='eng6'?'en':s||'etc'};
+function record(ok){const k=R.Q.key;window.PGPlay?.quiz(ok,subOf(R.Q));const s=R.p.stats[k]||(R.p.stats[k]={ok:0,miss:0});ok?s.ok++:s.miss++}
 // 틀리면 내일 다시, 복습에서 바로 맞히면 3일 뒤, 7일 뒤로 미루고 그다음엔 졸업
 function noteUpdate(ok){
   const Q=R.Q,it=Q.item;if(!it)return;const id=Q.k==='h'?it.w:it.id;if(!id)return;
@@ -762,6 +764,7 @@ function finish(){
   if(R.done&&!p.stamps.includes(t)){p.stamps.push(t);if(p.stamps.length>120)p.stamps.shift();stampNew=true;R.coins+=3}
   p.coins+=R.coins;
   const after=unlocked(p),st1=stageOf(p.mfeeds[p.active]);save();
+  window.PGPlay?.mark(R.game?'몬스터 놀이 끝':'먹이 주기 끝');
   const ratio=R.total?R.stars/R.total:1;const n=ratio>=.85?3:ratio>=.5?2:1;
   $('rTitle').textContent=R.title||`${p.name} 최고! ${R.bossWon?R.zone.boss+'도 배불러!':'냠냠, 배불러!'}`;
   $('stars').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 100 100" class="${i<n?'on':''}" style="animation-delay:${.2+i*.25}s"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="${i<n?'#ffd23f':'#ffffff88'}" stroke="#24304a" stroke-width="5" stroke-linejoin="round"/></svg>`).join('');
